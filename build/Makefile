@@ -128,12 +128,50 @@ EnergyScanner/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergyScanner.dir\build.make CMakeFiles/EnergyScanner.dir/build
 .PHONY : EnergyScanner/fast
 
+#=============================================================================
+# Target rules for targets named EnergySolver
+
+# Build rule for target.
+EnergySolver: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 EnergySolver
+.PHONY : EnergySolver
+
+# fast build rule for target.
+EnergySolver/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/build
+.PHONY : EnergySolver/fast
+
+src/Bisection.obj: src/Bisection.cpp.obj
+.PHONY : src/Bisection.obj
+
+# target to build an object file
+src/Bisection.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/src/Bisection.cpp.obj
+.PHONY : src/Bisection.cpp.obj
+
+src/Bisection.i: src/Bisection.cpp.i
+.PHONY : src/Bisection.i
+
+# target to preprocess a source file
+src/Bisection.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/src/Bisection.cpp.i
+.PHONY : src/Bisection.cpp.i
+
+src/Bisection.s: src/Bisection.cpp.s
+.PHONY : src/Bisection.s
+
+# target to generate assembly for a file
+src/Bisection.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/src/Bisection.cpp.s
+.PHONY : src/Bisection.cpp.s
+
 src/Methods.obj: src/Methods.cpp.obj
 .PHONY : src/Methods.obj
 
 # target to build an object file
 src/Methods.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergyScanner.dir\build.make CMakeFiles/EnergyScanner.dir/src/Methods.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/src/Methods.cpp.obj
 .PHONY : src/Methods.cpp.obj
 
 src/Methods.i: src/Methods.cpp.i
@@ -142,6 +180,7 @@ src/Methods.i: src/Methods.cpp.i
 # target to preprocess a source file
 src/Methods.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergyScanner.dir\build.make CMakeFiles/EnergyScanner.dir/src/Methods.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/src/Methods.cpp.i
 .PHONY : src/Methods.cpp.i
 
 src/Methods.s: src/Methods.cpp.s
@@ -150,6 +189,7 @@ src/Methods.s: src/Methods.cpp.s
 # target to generate assembly for a file
 src/Methods.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergyScanner.dir\build.make CMakeFiles/EnergyScanner.dir/src/Methods.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/src/Methods.cpp.s
 .PHONY : src/Methods.cpp.s
 
 src/Schrodinger.obj: src/Schrodinger.cpp.obj
@@ -158,6 +198,7 @@ src/Schrodinger.obj: src/Schrodinger.cpp.obj
 # target to build an object file
 src/Schrodinger.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergyScanner.dir\build.make CMakeFiles/EnergyScanner.dir/src/Schrodinger.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/src/Schrodinger.cpp.obj
 .PHONY : src/Schrodinger.cpp.obj
 
 src/Schrodinger.i: src/Schrodinger.cpp.i
@@ -166,6 +207,7 @@ src/Schrodinger.i: src/Schrodinger.cpp.i
 # target to preprocess a source file
 src/Schrodinger.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergyScanner.dir\build.make CMakeFiles/EnergyScanner.dir/src/Schrodinger.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/src/Schrodinger.cpp.i
 .PHONY : src/Schrodinger.cpp.i
 
 src/Schrodinger.s: src/Schrodinger.cpp.s
@@ -174,6 +216,7 @@ src/Schrodinger.s: src/Schrodinger.cpp.s
 # target to generate assembly for a file
 src/Schrodinger.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergyScanner.dir\build.make CMakeFiles/EnergyScanner.dir/src/Schrodinger.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/src/Schrodinger.cpp.s
 .PHONY : src/Schrodinger.cpp.s
 
 test/EnergyScanner.obj: test/EnergyScanner.cpp.obj
@@ -200,6 +243,30 @@ test/EnergyScanner.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergyScanner.dir\build.make CMakeFiles/EnergyScanner.dir/test/EnergyScanner.cpp.s
 .PHONY : test/EnergyScanner.cpp.s
 
+test/EnergySolver.obj: test/EnergySolver.cpp.obj
+.PHONY : test/EnergySolver.obj
+
+# target to build an object file
+test/EnergySolver.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/test/EnergySolver.cpp.obj
+.PHONY : test/EnergySolver.cpp.obj
+
+test/EnergySolver.i: test/EnergySolver.cpp.i
+.PHONY : test/EnergySolver.i
+
+# target to preprocess a source file
+test/EnergySolver.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/test/EnergySolver.cpp.i
+.PHONY : test/EnergySolver.cpp.i
+
+test/EnergySolver.s: test/EnergySolver.cpp.s
+.PHONY : test/EnergySolver.s
+
+# target to generate assembly for a file
+test/EnergySolver.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/test/EnergySolver.cpp.s
+.PHONY : test/EnergySolver.cpp.s
+
 # Help Target
 help:
 	@echo The following are some of the valid targets for this Makefile:
@@ -209,6 +276,10 @@ help:
 	@echo ... edit_cache
 	@echo ... rebuild_cache
 	@echo ... EnergyScanner
+	@echo ... EnergySolver
+	@echo ... src/Bisection.obj
+	@echo ... src/Bisection.i
+	@echo ... src/Bisection.s
 	@echo ... src/Methods.obj
 	@echo ... src/Methods.i
 	@echo ... src/Methods.s
@@ -218,6 +289,9 @@ help:
 	@echo ... test/EnergyScanner.obj
 	@echo ... test/EnergyScanner.i
 	@echo ... test/EnergyScanner.s
+	@echo ... test/EnergySolver.obj
+	@echo ... test/EnergySolver.i
+	@echo ... test/EnergySolver.s
 .PHONY : help
 
 

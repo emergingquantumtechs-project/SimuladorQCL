@@ -8,6 +8,7 @@
 
 using namespace std;
 
+// Funcion que ya esta implementada en Schrodinger.cpp
 vector<double> solveSchrodingerEuler(
     const vector<double>& x,
     const vector<double>& potential,
@@ -20,53 +21,53 @@ vector<double> solveSchrodingerEuler(
 
 int main() {
 
-    cout << "**********************************\n";
-    cout << "         *ENERGY SCANNER*\n";
-    cout << "**********************************\n\n";
-
+    // 1. Configuracion del dominio
     const double initialX = -6.0;
     const double finalX = 6.0;
     const double h = 0.001;
 
-    const double effectiveMass = 0.5;
+    // 2. Parametros adimensionales
+    const double effectiveMass = 1.0;
     const double hbar = 1.0;
 
+    // 3. Condiciones iniciales
     const double initialPsi = 0.0;
     const double initialDerivative = 1.0;
 
+    // 4. Solicitar energia al usuario
     double energy;
 
-    cout << "Enter a trial energy: ";
+    cout << "=====================================\n";
+    cout << "       SCHRODINGER ENERGY SCANNER\n";
+    cout << "=====================================\n";
+
+    cout << "Introduce una energia E': ";
     cin >> energy;
 
     if (!cin || !isfinite(energy)) {
-
-        cerr << "Invalid energy value.\n";
+        cerr << "Error: introduce una energia valida.\n";
         return 1;
-
     }
 
+    // 5. Crear los puntos del dominio
     vector<double> x;
     vector<double> potential;
 
-    const int numberOfSteps = static_cast<int>(round((finalX - initialX) / h));
+    int numberOfSteps = static_cast<int>(
+        round((finalX - initialX) / h)
+    );
 
     for (int i = 0; i <= numberOfSteps; i++) {
 
         double position = initialX + i * h;
 
         x.push_back(position);
-        potential.push_back(position * position);
 
+        // Potencial armonico adimensional
+        potential.push_back(0.5 * position * position);
     }
 
-    cout << "\nSpatial points: " << x.size() << endl;
-    cout << "Domain: [" << initialX << ", " << finalX << "]\n";
-    cout << "Step size: " << h << endl;
-    cout << "Trial energy: " << energy << endl;
-
-    cout << "\nCalculating wavefunction...\n";
-
+    // 6. Resolver la ecuacion de Schrodinger con Euler
     vector<double> psi = solveSchrodingerEuler(
         x,
         potential,
@@ -78,57 +79,57 @@ int main() {
     );
 
     if (psi.size() != x.size()) {
-
-        cerr << "Error: invalid wavefunction size.\n";
+        cerr << "Error al calcular la funcion de onda.\n";
         return 1;
-
     }
 
-    for (double value : psi) {
+    // 7. Mostrar resultados
+    cout << fixed << setprecision(12);
 
-        if (!isfinite(value)) {
+    cout << "\nResultados:\n";
+    cout << "Energia propuesta: " << energy << '\n';
+    cout << "Psi inicial:       " << psi.front() << '\n';
+    cout << "Psi final:         " << psi.back() << '\n';
 
-            cerr << "Numerical overflow detected.\n";
-            return 1;
-
-        }
-
+    if (!isfinite(psi.back())) {
+        cout << "\nLa solucion produjo un valor no finito.\n";
+    }
+    else if (psi.back() > 0.0) {
+        cout << "\nComportamiento final: POSITIVO\n";
+    }
+    else if (psi.back() < 0.0) {
+        cout << "\nComportamiento final: NEGATIVO\n";
+    }
+    else {
+        cout << "\nLa funcion termina exactamente en cero.\n";
     }
 
+    // 8. Guardar resultados en CSV
     ostringstream filename;
 
-    filename << fixed << setprecision(4) << "EnergyScan_E_" << energy << ".csv";
+    filename << fixed << setprecision(4)
+             << "EnergyScan_E_" << energy << ".csv";
 
     ofstream outputFile(filename.str());
 
     if (!outputFile.is_open()) {
-
-        cerr << "Error creating " << filename.str() << endl;
+        cerr << "No se pudo crear el archivo CSV.\n";
         return 1;
-
     }
 
     outputFile << "x,V_x,psi\n";
     outputFile << setprecision(12);
 
-    for (size_t i = 0; i < x.size(); i++) {
+    for (size_t i = 0; i < x.size(); i+= 10) {
 
-        outputFile << x[i] << "," << potential[i] << "," << psi[i] << "\n";
+        outputFile << x[i] << ","
+                   << potential[i] << ","
+                   << psi[i] << '\n';
     }
 
     outputFile.close();
 
-    cout << "\nWavefunction calculation completed.\n";
-
-    cout << "Initial value psi(-6): " << psi.front() << endl;
-
-    cout << "Final value psi(6): " << psi.back() << endl;
-
-    cout << "Saved: " << filename.str() << endl;
-
-    cout << "\n**********************************\n";
-    cout << "         *CALCULATION DONE*\n";
-    cout << "**********************************\n";
+    cout << "\nArchivo generado: " << filename.str() << '\n';
 
     return 0;
 }

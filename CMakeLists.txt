@@ -10,3 +10,10 @@ add_executable(EnergyScanner
     src/Schrodinger.cpp
     src/Methods.cpp
 )
+
+add_executable(EnergySolver
+    test/EnergySolver.cpp
+    src/Bisection.cpp
+    src/Schrodinger.cpp
+    src/Methods.cpp
+)

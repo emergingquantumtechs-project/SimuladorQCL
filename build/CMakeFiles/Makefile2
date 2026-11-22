@@ -63,10 +63,12 @@ CMAKE_BINARY_DIR = E:\Tesis\SimuladorQCL\SimuladorQCL\build
 
 # The main recursive "all" target.
 all: CMakeFiles/EnergyScanner.dir/all
+all: CMakeFiles/EnergySolver.dir/all
 .PHONY : all
 
 # The main recursive "codegen" target.
 codegen: CMakeFiles/EnergyScanner.dir/codegen
+codegen: CMakeFiles/EnergySolver.dir/codegen
 .PHONY : codegen
 
 # The main recursive "preinstall" target.
@@ -75,6 +77,7 @@ preinstall:
 
 # The main recursive "clean" target.
 clean: CMakeFiles/EnergyScanner.dir/clean
+clean: CMakeFiles/EnergySolver.dir/clean
 .PHONY : clean
 
 #=============================================================================
@@ -108,6 +111,38 @@ CMakeFiles/EnergyScanner.dir/codegen:
 CMakeFiles/EnergyScanner.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergyScanner.dir\build.make CMakeFiles/EnergyScanner.dir/clean
 .PHONY : CMakeFiles/EnergyScanner.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/EnergySolver.dir
+
+# All Build rule for target.
+CMakeFiles/EnergySolver.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=E:\Tesis\SimuladorQCL\SimuladorQCL\build\CMakeFiles --progress-num=5,6,7,8,9 "Built target EnergySolver"
+.PHONY : CMakeFiles/EnergySolver.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/EnergySolver.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start E:\Tesis\SimuladorQCL\SimuladorQCL\build\CMakeFiles 5
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/EnergySolver.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start E:\Tesis\SimuladorQCL\SimuladorQCL\build\CMakeFiles 0
+.PHONY : CMakeFiles/EnergySolver.dir/rule
+
+# Convenience name for target.
+EnergySolver: CMakeFiles/EnergySolver.dir/rule
+.PHONY : EnergySolver
+
+# codegen rule for target.
+CMakeFiles/EnergySolver.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/codegen
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=E:\Tesis\SimuladorQCL\SimuladorQCL\build\CMakeFiles --progress-num=5,6,7,8,9 "Finished codegen for target EnergySolver"
+.PHONY : CMakeFiles/EnergySolver.dir/codegen
+
+# clean rule for target.
+CMakeFiles/EnergySolver.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\EnergySolver.dir\build.make CMakeFiles/EnergySolver.dir/clean
+.PHONY : CMakeFiles/EnergySolver.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.
