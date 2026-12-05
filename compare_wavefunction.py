@@ -11,19 +11,19 @@ data = pd.read_csv(filename)
 x = data["x"].to_numpy()
 psi = data["psi"].to_numpy()
 
-# 1. Calcular la integral de la funcion de onda al cuadrado
+# Calcular la integral de la funcion de onda al cuadrado
 integral = np.trapezoid(psi**2, x)
 
-# 2. Calcular el factor de normalizacion
+# Calcular el factor de normalizacion
 normalizationFactor = np.sqrt(integral)
 
-# 3. Normalizar la funcion de onda numerica
+# Normalizar la funcion de onda numerica
 psiNormalized = psi / normalizationFactor
 
-# 4. Calcular la solucion analitica del estado fundamental
+# Calcular la solucion analitica del estado fundamental
 psiAnalytical = (1 / np.pi**0.25) * np.exp(-x**2 / 2)
 
-# 5. Graficar ambas soluciones
+#  Graficar ambas soluciones
 plt.figure(figsize=(10, 6))
 
 plt.plot(

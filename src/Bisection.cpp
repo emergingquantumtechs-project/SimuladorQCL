@@ -16,6 +16,7 @@ double bisection(
 
     // Validar los parametros
     if (a >= b || tolerance <= 0.0 || maxIterations <= 0){
+
         throw invalid_argument("Parametros invalidos para biseccion.");
     }
 
@@ -25,6 +26,7 @@ double bisection(
 
     // Comprobar que los resultados sean finitos
     if (!isfinite(fa) || !isfinite(fb)){
+
         throw runtime_error("La funcion produjo valores no validos.");
     }
 
@@ -34,6 +36,7 @@ double bisection(
 
     // Comprobar que exista un cambio de signo
     if (signbit(fa) == signbit(fb)){
+
         throw invalid_argument("El intervalo no contiene un cambio de signo.");
     }
 
@@ -45,16 +48,19 @@ double bisection(
         double fm = functionToEvaluate(midpoint);
 
         if (!isfinite(fm)){
+
             throw runtime_error("La funcion produjo un valor no valido.");
         }
 
         // Comprobar si encontramos una raiz exacta
         if (fm == 0.0){
+
             return midpoint;
         }
 
         // Comprobar la tolerancia del intervalo
         if ((b - a) / 2.0 <= tolerance){
+
             return midpoint;
         }
 
@@ -64,7 +70,8 @@ double bisection(
             b = midpoint;
             fb = fm;
 
-        } else {
+        } 
+        else{
 
             a = midpoint;
             fa = fm;
