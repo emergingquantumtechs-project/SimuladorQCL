@@ -1,3 +1,5 @@
+//Calcula n(z) = SUM [ n_i |psi_i(z)|²]
+//Se asume que las funciones de onda vienen normalizadas: integral |psi_i(z)|² dz = 1
 #include <iostream>
 #include <vector>
 #include <cmath>
