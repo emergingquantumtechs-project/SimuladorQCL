@@ -1,12 +1,14 @@
 #include <iostream>
 #include <vector>
 #include <cmath>
-#include <numbers>
 #include <fstream>
 #include <sstream>
 #include <string>
 
 using namespace std;
+
+// Constante pi de forma manual pq el numbers da problemas
+const double PI = 3.14159265358979323846;
 
 //***ChargeDensityCalculator***
 // Clase para cálculos relacionados con la densidad de carga
@@ -50,7 +52,7 @@ public:
 
     double CalculateDensityOfStates()
     {
-        return effective_Mass / (numbers::pi * hbar * hbar);
+            return effective_Mass / (PI * hbar * hbar);
     }
 
 
