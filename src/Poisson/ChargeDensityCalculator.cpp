@@ -125,11 +125,15 @@ public:
     }
 
 
-    //***CalculateChemicalPotential***
+        //***CalculateChemicalPotential***
     // Calcula el potencial quimico mediante el metodo de biseccion
     // middlePoint = (lowerLimit + upperLimit) / 2
     // Se busca el valor de mu donde:
     // f(mu) = SUM(ni) - Ns = 0
+
+    // La funcion f(mu) siempre crece con mu:
+    // Si f(middlePoint) > 0, sobran electrones y mu esta a la izquierda.
+    // Si f(middlePoint) < 0, faltan electrones y mu esta a la derecha.
 
     double CalculateChemicalPotential(
         const vector<double>& energies,
@@ -148,10 +152,11 @@ public:
             energies, upperLimit, targetDensity
         );
 
-        if (functionAtLowerLimit * functionAtUpperLimit >= 0.0){
+        //en el limite inferior deben faltar electrones y en el superior sobrar
+        if (functionAtLowerLimit > 0.0 || functionAtUpperLimit < 0.0){
 
             cout << "Error: Los limites no encierran una raiz." << endl;
-            return 0.0;
+            return NAN;
         }
 
         double middlePoint = 0.0;
@@ -161,35 +166,34 @@ public:
             //punto medio del intervalo
             middlePoint = (lowerLimit + upperLimit) / 2.0;
 
-            //evaluala funcion en el punto medio
-            double functionAtMiddlePoint = CalculateChemicalPotentialFunction(
-                energies, middlePoint, targetDensity
-            );
-
-            if (abs(upperLimit - lowerLimit) / 2.0 < tolerance){
+            //revisar si el intervalo ya es menor que la tolerancia
+            if ((upperLimit - lowerLimit) / 2.0 < tolerance){
                 chemical_Potential = middlePoint;
 
                 return chemical_Potential;
             }
 
-            //mitad del intervalo que contiene la raiz
-            if (functionAtLowerLimit * functionAtMiddlePoint < 0.0){
+            //evalua la funcion en el punto medio
+            double functionAtMiddlePoint = CalculateChemicalPotentialFunction(
+                energies, middlePoint, targetDensity
+            );
 
-                upperLimit = middlePoint;
-                functionAtUpperLimit = functionAtMiddlePoint;
+            //mitad del intervalo que contiene la raiz
+            if (functionAtMiddlePoint > 0.0){
+
+                upperLimit = middlePoint;   //sobran electrones
 
             }
             else
             {
 
-                lowerLimit = middlePoint;
-                functionAtLowerLimit = functionAtMiddlePoint;
+                lowerLimit = middlePoint;   //faltan electrones
 
             }
         }
         cout << "No se alcanzo la convergencia." << endl;
 
-        return 0.0;
+        return NAN;
     }
 
 
@@ -445,7 +449,13 @@ int main(){
     );
 
     cout << "Chemical potential: " << calculatedChemicalPotential << " eV" << endl;
-    cout << calculatedChemicalPotential << " eV" << endl;
+
+    //revisar si el calculo del potencial quimico fallo
+    if (isnan(calculatedChemicalPotential)){
+
+        cout << "No se pudo calcular el potencial quimico." << endl;
+        return 1;
+    }
 
         //ocupaciones de Fermi-Dirac
     vector<double> occupations = calculator.CalculateFermiDirac(energies_eV);
