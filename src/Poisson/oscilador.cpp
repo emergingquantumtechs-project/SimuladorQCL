@@ -50,9 +50,25 @@ double CalculateWavefunction(int n, double xi){
 }
 
 int main() {
-    // unidades adimensionales para simplificar 
-    double hbar = 1.05457181e-34 ; //j
-    double omega = 1.0; //rads¿
+    // Constantes fisicas
+    double hbar = 1.05457181e-34;                   // J*s
+    double electronCharge = 1.602176634e-19;        // C
+    double electronMass = 9.1093837015e-31;         // kg
+    double effectiveMass = 0.067 * electronMass;    // kg (GaAs)
+
+    // Energia del oscilador elegida para la prueba
+    // hbarOmega = 0.05 eV, valor tipico de un pozo cuantico
+    double hbarOmega = 0.05 * electronCharge;       // J
+
+    // Frecuencia angular: omega = hbarOmega / hbar
+    double omega = hbarOmega / hbar;                // rad/s
+
+    // Longitud caracteristica del oscilador: L = sqrt(hbar / (m* * omega))
+    // Convierte la coordenada adimensional xi a metros: z = xi * L
+    double L = sqrt(hbar / (effectiveMass * omega)); // m
+
+    cout << "omega = " << omega << " rad/s" << endl;
+    cout << "L = " << L << " m" << endl << endl;
 
     // calcular las energias.
     vector<double> energies = CalculateEigenvalues(hbar, omega);
@@ -87,14 +103,19 @@ int main() {
 
     cout << "\nComprobacion de normalizacion:" << endl;
 
+    // paso de la malla en metros: dz = step * L
+    double dz = step * L;
+
     for (int n = 0; n < 3; n++){
         double integral = 0.0;
 
         for (int i = 0; i < numberOfPoints; i++) {
         double xi = xiMin + i * step;
-        double psi = CalculateWavefunction(n, xi);
 
-        integral += psi * psi * step;
+        // psi(z) = psi(xi) / sqrt(L)
+        double psi = CalculateWavefunction(n, xi) / sqrt(L);
+
+        integral += psi * psi * dz;
     }
 
     cout << "Estado n = " << n
@@ -122,16 +143,20 @@ else {
 ofstream wavefunctionFile("wavefunctions.csv");
 
 if (wavefunctionFile.is_open()) {
-    wavefunctionFile << "xi,psi0,psi1,psi2\n";
+    wavefunctionFile << "z,psi0,psi1,psi2\n";
 
     for (int i = 0; i < numberOfPoints; i++){
         double xi = xiMin + i * step;
 
-        double psi0 = CalculateWavefunction(0, xi);
-        double psi1 = CalculateWavefunction(1, xi);
-        double psi2 = CalculateWavefunction(2, xi);
+        // posicion en metros: z = xi * L
+        double z = xi * L;
 
-        wavefunctionFile << xi << ","
+        // funciones de onda en metros: psi(z) = psi(xi) / sqrt(L)
+        double psi0 = CalculateWavefunction(0, xi) / sqrt(L);
+        double psi1 = CalculateWavefunction(1, xi) / sqrt(L);
+        double psi2 = CalculateWavefunction(2, xi) / sqrt(L);
+
+        wavefunctionFile << z << ","
                          << psi0 << ","
                          << psi1 << ","
                          << psi2 << "\n";
