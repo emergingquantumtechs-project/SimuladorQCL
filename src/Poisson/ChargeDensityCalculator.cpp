@@ -469,5 +469,134 @@ int main(){
              << occupations[i] << endl;
     }
 
+        // Densidad superficial de cada subbanda
+    // ni = DOS * kB * T * ln(1 + exp((mu - Ei) / (kB * T)))
+    vector<double> subbandDensities(energies_eV.size());
+
+    cout << "\nDensidad superficial de cada subbanda:" << endl;
+
+    for (size_t i = 0; i < energies_eV.size(); i++){
+
+        subbandDensities[i] = calculator.CalculateSubbandDensity(
+            energies_eV[i], calculatedChemicalPotential
+        );
+
+        cout << "n" << i << " = " << subbandDensities[i] << " m^-2" << endl;
+    }
+
+
+    // Densidad de donadores de prueba Nd(z)
+    // Dopaje uniforme en la region central: -5 nm < z < 5 nm
+    // Nd = Ns / (puntos dopados * dz), para que la suma de Nd * dz sea Ns
+
+    double dopedRegionHalfWidth = 5e-9;   // mitad del ancho de la region dopada (m)
+    double dz = (xi.back() - xi.front()) / (xi.size() - 1);   // paso de la malla (m)
+
+    // contar los puntos dentro de la region dopada
+    int dopedPoints = 0;
+
+    for (size_t j = 0; j < xi.size(); j++){
+
+        if (abs(xi[j]) < dopedRegionHalfWidth){
+            dopedPoints++;
+        }
+    }
+
+    //concentracion de donadores (m^-3)
+    double dopingConcentration = targetDensity / (dopedPoints * dz);
+
+    vector<double> donorDensity(xi.size(), 0.0);
+
+    for (size_t j = 0; j < xi.size(); j++){
+
+        if(abs(xi[j]) < dopedRegionHalfWidth){
+            donorDensity[j] = dopingConcentration;
+        }
+    }
+
+    cout << "\nConcentracion de donadores: " << dopingConcentration << " m^-3" << endl;
+
+
+    //Densidad electronica n(z)
+    vector<double> electronDensity = calculator.CalculateElectronDensity(
+        wavefunctions, subbandDensities, xi
+    );
+
+    //Densidad de carga rho(z)
+    vector<double> chargeDensity = calculator.CalculateChargeDensity(
+        electronDensity, donorDensity
+    );
+
+    //Mostrar los valores en el centro del pozo (z = 0)
+    size_t centerIndex = xi.size() / 2;
+
+    cout << "\nEn el centro del pozo (z = " << xi[centerIndex] << " m):" << endl;
+    cout << "n(z)= " << electronDensity[centerIndex] << " m^-3" << endl;
+    cout << "Nd(z)= " << donorDensity[centerIndex] << " m^-3" << endl;
+    cout << "rho(z)= " << chargeDensity[centerIndex] << " C/m^3" << endl;
+
+
+    // ***Comprobaciones***
+    cout << "\nComprobaciones:" << endl;
+
+    // 1.La suma de las densidades de las subbandas debe ser Ns
+    double totalSubbandDensity = 0.0;
+
+    for (size_t i = 0; i < subbandDensities.size(); i++){
+        totalSubbandDensity += subbandDensities[i];
+    }
+
+    cout << "\n1. Suma de ni= " << totalSubbandDensity << " m^-2" << endl;
+    cout << "Ns= " << targetDensity << " m^-2" << endl;
+
+
+    // 2.La integral de n(z) debe ser Ns
+    // integral = SUM [ n(z_j) * dz ]
+    double electronIntegral = 0.0;
+
+    for (size_t j = 0; j < xi.size(); j++){
+        electronIntegral += electronDensity[j] * dz;
+    }
+
+    // error relativo = |calculado - esperado| / esperado
+    double electronError = abs(electronIntegral - targetDensity) / targetDensity;
+
+    cout << "\n2. Integral de n(z) = " << electronIntegral << " m^-2" << endl;
+    cout << "Error relativo= " << electronError << endl;
+
+
+    //3. Neutralidad: la integral de rho(z) debe ser 0
+    //integral = SUM [ rho(z_j) * dz ]
+    double chargeIntegral = 0.0;
+
+    for (size_t j = 0; j < xi.size(); j++){
+        chargeIntegral += chargeDensity[j] * dz;
+    }
+
+    //carga total de los donadores, para comparar
+    double totalCharge = electronCharge * targetDensity;
+
+    cout << "\n3. Integral de rho(z)= " << chargeIntegral << " C/m^2" << endl;
+    cout << "Comparado con e * Ns= " << totalCharge << " C/m^2" << endl;
+    cout << "Error relativo= " << abs(chargeIntegral) / totalCharge << endl;
+
+
+    //4.Potencial quimico con una sola subbanda: numerico vs analitico
+    // mu = E0 + kB*T * ln(exp(Ns / (DOS * kB*T)) - 1)
+    // NOTA: debe ir al final, porque cambia el mu guardado en la clase
+    double kBT = boltzmannConstant * temperature;
+    double densityOfStates = calculator.CalculateDensityOfStates();
+
+    double analyticalChemicalPotential = energies_eV[0] + (kBT / electronCharge) * log(exp(targetDensity / (densityOfStates * kBT)) - 1.0);
+
+    vector<double> firstEnergy = {energies_eV[0]};
+
+    double numericalChemicalPotential = calculator.CalculateChemicalPotential(
+        firstEnergy, targetDensity, lowerLimit, upperLimit, tolerance, maxIterations
+    );
+
+    cout << "\n4. mu con una subbanda (numerico)  = " << numericalChemicalPotential << " eV" << endl;
+    cout << "mu con una subbanda (analitico) = " << analyticalChemicalPotential << " eV" << endl;
+    cout << "Diferencia = " << abs(numericalChemicalPotential - analyticalChemicalPotential) << " eV" << endl;
     return 0;
 }
