@@ -68,7 +68,8 @@ vector<double> leapfrog(
 
     double velocity = initialVelocity;
 
-    // Aproximacion inicial de la derivada en medio paso
+    // Esta version usa la "velocidad" (la derivada) en medio paso, x + h/2.
+    // Es la forma kick-drift, tambien conocida como Verlet de velocidad.
     velocity += 0.5 * stepSize * f(initialX, y[0]);
 
     for (int i = 0; i < steps; i++){
@@ -113,6 +114,9 @@ vector<double> numerov(
     y[0] = initialY;
     y[1] = nextY;
 
+    // h^2 / 12 aparece en los tres terminos de la formula de Numerov
+    double factor = stepSize * stepSize / 12.0;
+
     for (int i = 1; i < steps; i++){
 
         double xPrevious = initialX + (i - 1) * stepSize;
@@ -123,9 +127,9 @@ vector<double> numerov(
         double fCurrent  = f(xCurrent);
         double fNext     = f(xNext);
 
-        double numerator = 2.0 * (1.0 + 5.0 * stepSize * stepSize * fCurrent / 12.0) * y[i] - (1.0 - stepSize * stepSize * fPrevious / 12.0) * y[i - 1];
+        double numerator = 2.0 * (1.0 + 5.0 * factor * fCurrent) * y[i] - (1.0 - factor * fPrevious) * y[i - 1];
 
-        double denominator = 1.0 - stepSize * stepSize * fNext / 12.0;
+        double denominator = 1.0 - factor * fNext;
 
         if (abs(denominator) < 1e-14){
 

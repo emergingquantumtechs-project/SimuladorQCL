@@ -32,6 +32,30 @@ vector<double> numerov(
     function<double(double)> f
 );
 
+//********************************************/
+//*           *Funciones auxiliares*          *
+//********************************************/
+
+// Indice del potencial que corresponde a la posicion x.
+// Si x cae fuera del arreglo, se usa el extremo mas cercano.
+
+static size_t getPotentialIndex(double position, const vector<double>& x, double dx){
+
+    long index = lround((position - x.front()) / dx);
+
+    if (index < 0){
+
+            index = 0;
+        }
+
+    if (index >= static_cast<long>(x.size())){
+
+            index = static_cast<long>(x.size()) - 1;
+        }
+
+    return static_cast<size_t>(index);
+}
+
 // Coeficiente de la ecuacion de Schrodinger:
 // psi''(x) = [2m/hbar^2] * [V(x) - E] * psi(x)
 
@@ -45,39 +69,16 @@ static double schrodingerCoefficient(
     double dx
 ){
 
-    long index = lround((position - x.front()) / dx);
+    size_t index = getPotentialIndex(position, x, dx);
 
-    if (index < 0){
-
-            index = 0;
-        }
-
-    if (index >= static_cast<long>(potential.size())){
-
-            index = static_cast<long>(potential.size()) - 1;
-        }
-
-    return (2.0 * effectiveMass / (hbar * hbar)) * (potential[static_cast<size_t>(index)] - energy);
+    return (2.0 * effectiveMass / (hbar * hbar)) * (potential[index] - energy);
 }
 
-//indice del potencial correspondiente a x.
+// Revisa que los datos de entrada tengan sentido (lo usan los tres solvers)
 
-static size_t getPotentialIndex(double position, const vector<double>& x, double dx){
+static bool validInput(const vector<double>& x, const vector<double>& potential, double hbar){
 
-    long index = lround((position - x[0]) / dx);
-
-    if (index < 0){
-
-            index = 0;
-        }
-
-    if (index >= static_cast<long>(x.size())){
-        
-            index = static_cast<long>(x.size()) - 1;
-        }
-
-    return static_cast<size_t>(index);
-
+    return x.size() >= 2 && x.size() == potential.size() && hbar != 0.0;
 }
 
 //********************************************/
@@ -94,8 +95,8 @@ vector<double> solveSchrodingerEuler(
     double initialDerivative
 ){
 
-    if (x.size() < 2 || x.size() != potential.size() || hbar == 0.0){
-        
+    if (!validInput(x, potential, hbar)){
+
             return {};
         }
 
@@ -107,7 +108,6 @@ vector<double> solveSchrodingerEuler(
     };
 
     return euler(x.front(), initialPsi, initialDerivative, dx, x.back(), equation);
-
 }
 
 
@@ -125,7 +125,7 @@ vector<double> solveSchrodingerLeapfrog(
     double initialDerivative
 ){
 
-    if (x.size() < 2 || x.size() != potential.size() || hbar == 0.0){
+    if (!validInput(x, potential, hbar)){
 
             return {};
         }
@@ -138,7 +138,6 @@ vector<double> solveSchrodingerLeapfrog(
     };
 
     return leapfrog(x.front(), initialPsi, initialDerivative, dx, x.back(), equation);
-
 }
 
 //********************************************/
@@ -155,7 +154,7 @@ vector<double> solveSchrodingerNumerov(
     double initialDerivative
 ){
 
-    if (x.size() < 2 || x.size() != potential.size() || hbar == 0.0){
+    if (!validInput(x, potential, hbar)){
 
             return {};
         }
@@ -167,17 +166,15 @@ vector<double> solveSchrodingerNumerov(
         return schrodingerCoefficient(position, x, potential, effectiveMass, energy, hbar, dx);
     };
 
-    // Valor inicial
+    // Numerov necesita dos valores para empezar: psi(x0) y psi(x0 + dx).
+    // El segundo se aproxima con una serie de Taylor alrededor de x0.
+    // (Si psi(x0) = 0, este valor solo cambia la escala de psi, no la energia.)
+
+    double coefficientAtStart = equation(x.front());
+
     double firstValue = initialPsi;
 
-    // Aproximacion de Taylor para psi(dx).
-    // Para V(x) = x^2, la derivada del coeficiente
-    // es cero en x = 0.
-    
-    double coefficientAtZero = equation(x.front());
-
-    double secondValue = initialPsi + dx * initialDerivative + 0.5 * dx * dx * coefficientAtZero * initialPsi + (dx * dx * dx / 6.0) * coefficientAtZero * initialDerivative;
+    double secondValue = initialPsi + dx * initialDerivative + 0.5 * dx * dx * coefficientAtStart * initialPsi + (dx * dx * dx / 6.0) * coefficientAtStart * initialDerivative;
 
     return numerov(x.front(), firstValue, secondValue, dx, x.back(), equation);
-
 }

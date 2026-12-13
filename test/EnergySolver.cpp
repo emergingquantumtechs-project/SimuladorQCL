@@ -30,153 +30,172 @@ vector<double> solveSchrodingerEuler(
     double initialDerivative
 );
 
-int main() {
+//********************************************/
+//*           Simulation parameters          *
+//********************************************/
+
+const double initialX = -3.0;
+const double finalX = 3.0;
+const double h = 0.001;
+
+const double effectiveMass = 1.0;
+const double hbar = 1.0;
+
+const double initialPsi = 0.0;
+const double initialDerivative = 1.0;
+
+//********************************************/
+//*          Positions and potential         *
+//********************************************/
+
+// Harmonic oscillator potential
+double harmonicPotential(double position){
+
+    return 0.5 * position * position;
+}
+
+void buildGrid(vector<double>& x, vector<double>& potential){
+
+    int steps = static_cast<int>(round((finalX - initialX) / h));
+
+    for (int i = 0; i <= steps; i++){
+
+        double position = initialX + i * h;
+
+        x.push_back(position);
+        potential.push_back(harmonicPotential(position));
+    }
+}
+
+//********************************************/
+//*         Value of psi at the boundary     *
+//********************************************/
+
+// For an allowed energy, psi at the right boundary must be zero.
+// This value is the function that the bisection method uses.
+
+double psiAtBoundary(double energy, const vector<double>& x, const vector<double>& potential){
+
+    vector<double> psi = solveSchrodingerEuler(x, potential, effectiveMass, energy, hbar, initialPsi, initialDerivative);
+
+    if (psi.empty()){
+
+        throw runtime_error("Wavefunction calculation failed.");
+    }
+
+    return psi.back();
+}
+
+//********************************************/
+//*         Search for a sign change         *
+//********************************************/
+
+// Tries energies E, E + step, E + 2*step, ... and stops at the first
+// pair where psi at the boundary changes sign. The root is between them.
+
+void findEnergyInterval(
+    function<double(double)> residual,
+    double initialEnergy,
+    double energyStep,
+    double maximumEnergy,
+    double& lowerEnergy,
+    double& upperEnergy
+){
+
+    double previousEnergy = initialEnergy;
+    double previousValue = residual(previousEnergy);
+
+    int numberOfTests = static_cast<int>(round((maximumEnergy - initialEnergy) / energyStep));
+
+    for (int i = 1; i <= numberOfTests; i++){
+
+        double energy = initialEnergy + i * energyStep;
+        double value = residual(energy);
+
+        cout << "Testing energy: " << energy << endl;
+
+        if (previousValue * value < 0.0){
+
+            lowerEnergy = previousEnergy;
+            upperEnergy = energy;
+
+            return;
+        }
+
+        previousEnergy = energy;
+        previousValue = value;
+    }
+
+    throw runtime_error("No energy interval with a sign change was found.");
+}
+
+//********************************************/
+//*           Save the wavefunction          *
+//********************************************/
+
+void saveWavefunction(double energy, const vector<double>& x, const vector<double>& potential, const vector<double>& psi){
+
+    stringstream filename;
+    filename << fixed << setprecision(8) << "Wavefunction_E_" << energy << ".csv";
+
+    ofstream outputFile(filename.str());
+
+    if (!outputFile.is_open()){
+
+        throw runtime_error("Could not create the wavefunction CSV file.");
+    }
+
+    outputFile << "x,V_x,psi\n";
+    outputFile << setprecision(12);
+
+    // Only one of every 10 points is saved to keep the file small
+    for (size_t i = 0; i < x.size(); i += 10){
+
+        outputFile << x[i] << "," << potential[i] << "," << psi[i] << "\n";
+    }
+}
+
+//********************************************/
+//*                  Main                    *
+//********************************************/
+
+int main(){
 
     try {
 
-        // Simulation parameters
-        double initialX = -3.0;
-        double finalX = 3.0;
-        double h = 0.001;
+        // Positions and potential
+        vector<double> x;
+        vector<double> potential;
 
-        double effectiveMass = 1.0;
-        double hbar = 1.0;
+        buildGrid(x, potential);
 
-        double initialPsi = 0.0;
-        double initialDerivative = 1.0;
+        // Function for the root search: psi at the boundary for a given energy
+        auto residual = [&](double energy){
 
-        // Generate position and potential arrays
-        int steps = static_cast<int>(round((finalX - initialX) / h));
-
-        vector<double> x(steps + 1);
-        vector<double> potential(steps + 1);
-
-        for (int i = 0; i <= steps; i++) {
-
-            double position = initialX + i * h;
-
-            x[i] = position;
-
-            // Harmonic oscillator potential
-            potential[i] = 0.5 * position * position;
-
-        }
-
-        // Calculate the wavefunction for a given energy
-        auto calculateWavefunction = [&](double energy) {
-
-            vector<double> psi = solveSchrodingerEuler(
-                x,
-                potential,
-                effectiveMass,
-                energy,
-                hbar,
-                initialPsi,
-                initialDerivative
-            );
-
-            if (psi.empty()) {
-
-                throw runtime_error("Wavefunction calculation failed.");
-            }
-
-            return psi.back();
+            return psiAtBoundary(energy, x, potential);
         };
 
-        // Automatic energy scan parameters
-        double initialEnergy = 0.1;
-        double energyIncrement = 0.1;
-        double maximumEnergy = 1.0;
-
-        double previousEnergy = initialEnergy;
-        double previousResidual = calculateWavefunction(previousEnergy);
-
+        // Find an interval that contains the energy, then apply bisection
         double lowerEnergy = 0.0;
         double upperEnergy = 0.0;
 
-        bool intervalFound = false;
-
-        // Search for an energy interval with opposite signs
-        for (double energy = initialEnergy + energyIncrement; energy <= maximumEnergy; energy += energyIncrement
-        ) {
-
-            cout << "Testing energy: " << energy << endl;
-
-            double currentResidual = calculateWavefunction(energy);
-
-            if (!isfinite(currentResidual)){
-
-                throw runtime_error("Non-finite wavefunction value detected.");
-            }
-
-            if (previousResidual * currentResidual < 0.0){
-
-                lowerEnergy = previousEnergy;
-                upperEnergy = energy;
-
-                intervalFound = true;
-
-                break;
-
-            }
-
-            previousEnergy = energy;
-            previousResidual = currentResidual;
-
-        }
-
-        if (!intervalFound){
-
-            throw runtime_error("No energy interval with a sign change was found.");
-        }
+        findEnergyInterval(residual, 0.1, 0.1, 1.0, lowerEnergy, upperEnergy);
 
         cout << "\nEnergy interval found: [" << lowerEnergy << ", " << upperEnergy << "]" << endl;
 
-        // Apply the bisection method
-        double tolerance = 1e-12;
-        int maxIterations = 200;
+        double energy = bisection(residual, lowerEnergy, upperEnergy, 1e-12, 200);
 
-        double calculatedEnergy = bisection(calculateWavefunction, lowerEnergy, upperEnergy, tolerance, maxIterations);
+        cout << "\nCalculated energy: " << setprecision(12) << energy << endl;
 
-        cout << "\nCalculated energy: " << setprecision(12) << calculatedEnergy << endl;
+        // Final wavefunction and CSV file
+        vector<double> psi = solveSchrodingerEuler(x, potential, effectiveMass, energy, hbar, initialPsi, initialDerivative);
 
-        // Calculate the final wavefunction
-        vector<double> finalPsi = solveSchrodingerEuler(
-            x,
-            potential,
-            effectiveMass,
-            calculatedEnergy,
-            hbar,
-            initialPsi,
-            initialDerivative
-        );
+        cout << "Final wavefunction value: " << psi.back() << endl;
 
-        cout << "Final wavefunction value: " << finalPsi.back() << endl;
-
-        // Save the calculated wavefunction
-        stringstream filename;
-        filename << fixed << setprecision(8) << "Wavefunction_E_" << calculatedEnergy << ".csv";
-
-        ofstream outputFile(filename.str());
-
-        if (!outputFile.is_open()) {
-
-            throw runtime_error("Could not create the wavefunction CSV file.");
-        }
-
-        outputFile << "x,V_x,psi\n";
-        outputFile << setprecision(12);
-
-        for (size_t i = 0; i < x.size(); i+= 10) {
-
-            outputFile << x[i] << "," << potential[i] << "," << finalPsi[i] << "\n";
-
-        }
-
-        outputFile.close();
+        saveWavefunction(energy, x, potential, psi);
 
     }
-    catch (const exception& error) {
+    catch (const exception& error){
 
         cerr << "\nError: " << error.what() << endl;
 
