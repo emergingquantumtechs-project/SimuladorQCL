@@ -90,7 +90,6 @@ double psiAtBoundary(double energy, const vector<double>& x, const vector<double
 //*         Search for a sign change         *
 //********************************************/
 
-// Tries energies E, E + step, E + 2*step, ... and stops at the first
 // pair where psi at the boundary changes sign. The root is between them.
 
 void findEnergyInterval(
